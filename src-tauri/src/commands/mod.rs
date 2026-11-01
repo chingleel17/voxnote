@@ -4,6 +4,7 @@ pub mod backup_cmds;
 pub mod live_caption_cmds;
 pub mod meeting_cmds;
 pub mod meeting_export_cmds;
+pub mod notification_cmds;
 pub mod recording_cmds;
 pub mod settings_cmds;
 pub mod speaker_mapping_cmds;

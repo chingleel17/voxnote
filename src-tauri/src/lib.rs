@@ -8,11 +8,12 @@ mod commands;
 mod config;
 mod db;
 mod live_caption;
+mod notification;
 mod voiceprint;
 
 use commands::{
     ai_cmds::*, asr_cmds::*, backup_cmds::*, live_caption_cmds::*, meeting_cmds::*,
-    meeting_export_cmds::*, recording_cmds::*, settings_cmds::*, speaker_mapping_cmds::*,
+    meeting_export_cmds::*, notification_cmds::*, recording_cmds::*, settings_cmds::*, speaker_mapping_cmds::*,
     summary_cmds::*, tag_cmds::*, template_cmds::*, transcript_cmds::*, voiceprint_cmds::*,
 };
 
@@ -50,6 +51,7 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            notification::init();
             let app_handle = app.handle().clone();
             let pool = tauri::async_runtime::block_on(db::init_db(&app_handle))?;
             app.manage(pool);
@@ -118,6 +120,8 @@ pub fn run() {
             set_recording_speaker_count,
             reorder_recordings,
             remerge_segments,
+            // notification
+            send_system_notification,
             // settings
             get_settings,
             save_settings,

@@ -38,5 +38,11 @@ opencc-fmmseg = "0.12.1"
 [target.'cfg(target_os = "windows")'.dependencies]
 wasapi = "0.23.0"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-user-notifications = "0.3"
+
 [features]
 live-caption-cuda = ["whisper-rs/cuda"]

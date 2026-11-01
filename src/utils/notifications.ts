@@ -1,8 +1,4 @@
-import {
-  isPermissionGranted,
-  requestPermission,
-  sendNotification,
-} from '@tauri-apps/plugin-notification';
+import { sendSystemNotification } from '../api/notifications';
 import { showToast } from '../components/toast';
 import { getCurrentConfig, initConfigStore } from './configStore';
 
@@ -22,8 +18,6 @@ export interface NotificationDebugInfo {
   skippedBecauseFocused: boolean;
 }
 
-let permissionGranted: boolean | null = null;
-let permissionRequest: Promise<boolean> | null = null;
 let focusTrackingInitialized = false;
 let windowFocused = true;
 let documentVisible = true;
@@ -66,58 +60,24 @@ function isAppForeground(): boolean {
   return windowFocused && documentVisible;
 }
 
-async function ensureNotificationPermission(): Promise<boolean> {
-  if (permissionGranted !== null) {
-    return permissionGranted;
-  }
-
-  if (!permissionRequest) {
-    permissionRequest = (async () => {
-      let granted = await isPermissionGranted();
-      if (!granted) {
-        granted = (await requestPermission()) === 'granted';
-      }
-      permissionGranted = granted;
-      permissionRequest = null;
-      return granted;
-    })();
-  }
-
-  return permissionRequest;
-}
-
-async function getNotificationDebugInfo(options?: NotificationDispatchOptions): Promise<NotificationDebugInfo> {
-  const config = getCurrentConfig() ?? await initConfigStore();
-  const focused = isAppForeground();
-  const permissionGranted = await ensureNotificationPermission();
-
-  return {
-    enabled: config.completion_notification_enabled,
-    focused,
-    permissionGranted,
-    skippedBecauseFocused: !options?.ignoreFocus && focused,
-  };
-}
-
 async function dispatchNotification(
   notification: CompletionNotification,
   options?: NotificationDispatchOptions,
 ): Promise<NotificationDebugInfo> {
-  const debug = await getNotificationDebugInfo(options);
+  const config = getCurrentConfig() ?? await initConfigStore();
+  const focused = isAppForeground();
+  const debug: NotificationDebugInfo = {
+    enabled: config.completion_notification_enabled,
+    focused,
+    permissionGranted: true,
+    skippedBecauseFocused: !options?.ignoreFocus && focused,
+  };
 
-  if (!debug.enabled) {
+  if (!debug.enabled || debug.skippedBecauseFocused) {
     return debug;
   }
 
-  if (debug.skippedBecauseFocused) {
-    return debug;
-  }
-
-  if (!debug.permissionGranted) {
-    return debug;
-  }
-
-  await sendNotification(notification);
+  debug.permissionGranted = await sendSystemNotification(notification.title, notification.body);
   return debug;
 }
 
@@ -125,7 +85,7 @@ export async function notifyCompletion(notification: CompletionNotification): Pr
   try {
     await dispatchNotification(notification);
   } catch (err) {
-    showToast(`Windows 通知失敗：${String(err)}`, 'warning', 5000);
+    showToast(`系統通知失敗：${String(err)}`, 'warning', 5000);
   }
 }
 
@@ -134,12 +94,12 @@ export async function sendTestNotification(): Promise<NotificationDebugInfo> {
     return await dispatchNotification(
       {
         title: 'VoxNote 測試通知',
-        body: '這是一則測試通知，用來確認 Windows 通知是否正常。',
+        body: '這是一則測試通知，用來確認系統通知是否正常。',
       },
       { ignoreFocus: true },
     );
   } catch (err) {
-    showToast(`Windows 通知失敗：${String(err)}`, 'warning', 5000);
+    showToast(`系統通知失敗：${String(err)}`, 'warning', 5000);
     throw err;
   }
 }

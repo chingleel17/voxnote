@@ -786,7 +786,7 @@ function buildNotificationSection(
   const notifyGroup = document.createElement('div');
   notifyGroup.className = 'form-group';
   const notifyLabel = document.createElement('label');
-  notifyLabel.textContent = 'Windows 原生完成通知';
+  notifyLabel.textContent = '完成通知';
   const notifyToggle = document.createElement('label');
   notifyToggle.className = 'toggle-switch';
   const notifyInput = document.createElement('input');
@@ -805,7 +805,7 @@ function buildNotificationSection(
   notifyToggle.appendChild(notifySlider);
   const notifyHint = document.createElement('small');
   notifyHint.className = 'form-hint';
-  notifyHint.textContent = '當逐段轉譯、AI 校稿或摘要生成完成時，若 VoxNote 不在前景視窗，就顯示 Windows 通知。';
+  notifyHint.textContent = '當逐段轉譯、AI 校稿或摘要生成完成時，若 VoxNote 不在前景視窗，就顯示系統通知。';
   notifyGroup.appendChild(notifyLabel);
   notifyGroup.appendChild(notifyToggle);
   notifyGroup.appendChild(notifyHint);
@@ -825,15 +825,9 @@ function buildNotificationSection(
       if (!result.enabled) {
         showToast('測試通知未發送：完成通知目前已停用。', 'warning');
       } else if (!result.permissionGranted) {
-        showToast('測試通知未發送：Windows 通知權限未允許。', 'warning', 5000);
+        showToast('測試通知未發送：請到系統的通知設定允許 VoxNote。', 'warning', 5000);
       } else {
-        showToast(
-          result.focused
-            ? '測試通知已送出。此按鈕會忽略前景限制，用來確認通知鏈路是否正常。'
-            : '測試通知已送出。',
-          'success',
-          5000,
-        );
+        showToast('測試通知已送出。若沒有看到通知，請到系統的通知設定確認已允許 VoxNote。', 'success', 5000);
       }
     } catch (err) {
       showToast(`測試通知失敗：${String(err)}`, 'error', 5000);

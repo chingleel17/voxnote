@@ -3043,7 +3043,10 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e"
 dependencies = [
+ "bitflags 2.11.1",
+ "block2",
  "objc2",
+ "objc2-core-location",
  "objc2-foundation",
 ]
 
@@ -5676,10 +5679,14 @@ name = "voxnote"
 version = "0.1.5"
 dependencies = [
  "anyhow",
+ "block2",
  "chrono",
  "cpal",
  "fs4",
  "hound",
+ "objc2",
+ "objc2-foundation",
+ "objc2-user-notifications",
  "opencc-fmmseg",
  "reqwest 0.12.28",
  "serde",
