@@ -31,7 +31,7 @@ tauri-plugin-notification = "2.3.3"
 cpal = "0.17.3"
 hound = "3.5.1"
 wasapi = "0.23.0"
-zip = { version = "2", features = ["deflate"] }
+zip = { version = "9", features = ["deflate"] }
 fs4 = "1.1.0"
 whisper-rs = { version = "0.16", default-features = false }
 opencc-fmmseg = "0.12.1"
